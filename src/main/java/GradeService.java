@@ -1,9 +1,11 @@
-import lombok.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -12,7 +14,7 @@ import java.util.stream.Collectors;
 public class GradeService {
     private final Map<Exam, Map<Student, Grade>> examGrades;
 
-    public  GradeService(Map<Exam, Map<Student, Grade>> examGrades) {
+    public GradeService(Map<Exam, Map<Student, Grade>> examGrades) {
         this.examGrades = examGrades;
     }
 
@@ -25,26 +27,21 @@ public class GradeService {
     }
 
     public double getCourseGrade(Course course, Student student, Instant t) {
-        List<Exam> courseExam = examGrades.keySet()
-                .stream()
-                .filter(exam -> exam.getCourse().equals(course)).toList();
-
-        double total = 0;
+        List<Exam> courseExams = examGrades.keySet().stream()
+                .filter(exam -> exam.getCourse().equals(course))
+                .toList();
+        double num = 0.0;
         int coeff = 0;
-
-        for (Exam exam : courseExam) {
+        for (Exam exam : courseExams) {
             Map<Student, Grade> studentsGrades = examGrades.getOrDefault(exam, Map.of());
             Grade g = studentsGrades.get(student);
-
             if (g != null) {
                 double value = g.getValueAt(t);
-                total += value * exam.getCoeff();
-                coeff += exam.getCoeff();
+                num += value * exam.getCoefficient();
+                coeff += exam.getCoefficient();
             }
         }
-
-        if (coeff == 0) return 0;
-        return total / coeff;
-
+        if (coeff == 0.0) throw new IllegalArgumentException("Aucune note prise en compte pour cet étudiant");
+        return num / coeff;
     }
 }

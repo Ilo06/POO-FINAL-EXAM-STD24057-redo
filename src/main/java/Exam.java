@@ -4,13 +4,13 @@ import java.time.Instant;
 
 @Getter
 @Setter
-@ToString
 @AllArgsConstructor
 @EqualsAndHashCode
+@ToString
 public class Exam {
     private int id;
-    private String title;
     private Course course;
-    private Instant dateTime;
-    private int coeff;
+    private Instant date;
+    private int coefficient;
+
 }
